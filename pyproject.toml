@@ -1,0 +1,27 @@
+[project]
+name = "ballsdex-rep"
+version = "1.0.0"
+
+description = "A reputation system for Ballsdex — players give each other rep, with rankings, a leaderboard, and optional webhook logging."
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "OLi51" },
+]
+readme = "README.md"
+requires-python = ">=3.12"
+keywords = ["reputation", "social", "fun"]
+
+# No third-party dependencies beyond Ballsdex itself, which is always present at runtime.
+# (See the note in the ballsdex-aichat package for why "ballsdex" is intentionally not
+# listed as a dependency.)
+
+[project.urls]
+Homepage = "https://github.com/OLi51/ballsdex-rep"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["rep"]

@@ -6,6 +6,7 @@ import aiohttp
 import discord
 from discord import app_commands
 from discord.ext import commands
+from django.db.models import F
 
 from ballsdex.core.utils.checks import app_check, is_staff
 from bd_models.models import Player as PlayerModel
@@ -144,12 +145,14 @@ class Reputation(commands.GroupCog, group_name="rep"):
         sender_rep = await self._get_rep(interaction.user.id)
 
         rs = random.randint(2, 10)
+        target_delta = amount * 20 - rs
+        sender_delta = int(amount * 6 + rs / 2)
 
-        rep.score += amount * 20 - rs
-        sender_rep.score += int(amount * 6 + rs / 2)
-
-        await rep.asave(update_fields=("score",))
-        await sender_rep.asave(update_fields=("score",))
+        # Atomic F()-based updates: two concurrent commands touching the same row can never
+        # clobber each other's delta, unlike a Python-side read-modify-write + save().
+        await ReputationModel.objects.filter(pk=rep.pk).aupdate(score=F("score") + target_delta)
+        await ReputationModel.objects.filter(pk=sender_rep.pk).aupdate(score=F("score") + sender_delta)
+        rep = await ReputationModel.objects.aget(pk=rep.pk)
 
         await self._log(
             f"<@{interaction.user.id}>/{interaction.user.id} added {amount} to "
@@ -177,7 +180,7 @@ class Reputation(commands.GroupCog, group_name="rep"):
         target: str
             Who to do it to?
         """
-        if target.bot:
+        if target == interaction.user or target.bot:
             await interaction.response.send_message("You can't do that.", ephemeral=True)
             return
 
@@ -185,12 +188,13 @@ class Reputation(commands.GroupCog, group_name="rep"):
         sender_rep = await self._get_rep(interaction.user.id)
 
         rs = random.randint(2, 10)
+        target_delta = -amount * 20 + rs
+        sender_delta = int(amount * 6 - rs / 2)
 
-        rep.score += -amount * 20 + rs
-        sender_rep.score += int(amount * 6 - rs / 2)
-
-        await rep.asave(update_fields=("score",))
-        await sender_rep.asave(update_fields=("score",))
+        # Atomic F()-based updates: see points_add for why this isn't a Python-side +=/save().
+        await ReputationModel.objects.filter(pk=rep.pk).aupdate(score=F("score") + target_delta)
+        await ReputationModel.objects.filter(pk=sender_rep.pk).aupdate(score=F("score") + sender_delta)
+        rep = await ReputationModel.objects.aget(pk=rep.pk)
 
         await self._log(
             f"<@{interaction.user.id}>/{interaction.user.id} removed {amount} from "
@@ -229,7 +233,16 @@ class Reputation(commands.GroupCog, group_name="rep"):
         elif op == "multiply":
             rep.score = int(rep.score * amount)
         elif op == "exponentiate":
-            rep.score = int(rep.score**amount)
+            result = rep.score**amount
+            if isinstance(result, complex):
+                # a negative score raised to a non-integer exponent has no real result
+                await interaction.response.send_message(
+                    "That exponent produces a non-real result on a negative score. "
+                    "Use an integer amount, or `set`/`add` this negative score positive first.",
+                    ephemeral=True,
+                )
+                return
+            rep.score = int(result)
         else:
             rep.score = int(rep.score + amount)
 

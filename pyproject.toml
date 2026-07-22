@@ -1,6 +1,6 @@
 [project]
 name = "ballsdex-rep"
-version = "1.0.0"
+version = "1.0.1"
 
 description = "A reputation system for Ballsdex — players give each other rep, with rankings, a leaderboard, and optional webhook logging."
 license = "MIT"

@@ -10,18 +10,20 @@ leaderboard.
 - `/rep lcheck` — show the top players on the reputation leaderboard.
 - `/rep add <target> [amount]` — give reputation to another player (also nudges your own up a little).
 - `/rep remove <target> [amount]` — dock reputation from another player.
-- `/rep increment <amount> <target> [op]` — staff only: directly set/add/multiply a player's score.
+- `/rep increment <amount> <target> [op]` — staff only: directly add/set/multiply/exponentiate a player's
+  score, up to 2,000,000,000 either way.
 
 Every score maps to a flavour rank, from "disgustingly awful..." all the way up to
 "SHATTERINGLY PHENOMENAL!".
 
 ## Installation
 
-Add this to your instance's `config/extra.toml`:
+Put this folder in your instance's `extra/` folder, as `extra/ballsdex-rep`, and add this to
+`config/extra.toml`:
 
 ```toml
 [[ballsdex.packages]]
-location = "git+https://github.com/OLi51/ballsdex-rep.git@1.0.0"
+location = "/code/extra/ballsdex-rep"
 path = "rep"
 enabled = true
 ```

@@ -18,12 +18,11 @@ Every score maps to a flavour rank, from "disgustingly awful..." all the way up 
 
 ## Installation
 
-Put this folder in your instance's `extra/` folder, as `extra/ballsdex-rep`, and add this to
-`config/extra.toml`:
+Add this to your instance's `config/extra.toml`:
 
 ```toml
 [[ballsdex.packages]]
-location = "/code/extra/ballsdex-rep"
+location = "git+https://github.com/OLi51/ballsdex-rep.git@v1.0.2"
 path = "rep"
 enabled = true
 ```

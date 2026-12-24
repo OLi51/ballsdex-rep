@@ -12,8 +12,9 @@ from django.db.models import F
 from ballsdex.core.utils.checks import app_check, is_staff
 from bd_models.models import Player as PlayerModel
 
-from ..models import RepSettings
+from ..models import STARTING_SCORE, RepSettings
 from ..models import Reputation as ReputationModel
+from .party import PartyCommands
 
 if TYPE_CHECKING:
     from ballsdex.core.bot import BallsDexBot
@@ -49,8 +50,6 @@ def get_rank(score: int) -> str:
             return label
     return "SHATTERINGLY PHENOMENAL!"
 
-
-STARTING_SCORE: int = ReputationModel._meta.get_field("score").default
 
 # As far from zero as staff may put a score. The column is a 32-bit integer (2,147,483,647), and
 # this leaves room above it, so players can still rate somebody who was put at the limit.
@@ -90,7 +89,7 @@ def apply_operation(score: int, op: str, amount: float) -> int:
     return int(result)
 
 
-class Reputation(commands.GroupCog, group_name="rep"):
+class Reputation(PartyCommands, commands.GroupCog, group_name="rep"):
     """
     Give reputation points to other players.
     """

@@ -1,8 +1,8 @@
 # ballsdex-rep
 
 A reputation system for [Ballsdex](https://github.com/Ballsdex-Team/BallsDex-DiscordBot) v3. Players
-give each other reputation points, climb through a ladder of playful ranks, and compete on a
-leaderboard.
+give each other reputation points, climb through a ladder of playful ranks, team up in parties, and
+compete on two leaderboards.
 
 ## Commands
 
@@ -16,25 +16,74 @@ leaderboard.
 Every score maps to a flavour rank, from "disgustingly awful..." all the way up to
 "SHATTERINGLY PHENOMENAL!".
 
+### Parties
+
+- `/rep party create <name>` — found a party, and lead it.
+- `/rep party invite <user>` — invite someone in the same server to the party you lead.
+- `/rep party join` — see the invites you have, and accept or decline them.
+- `/rep party leave` — leave your party.
+- `/rep party remove <user>` — remove a member from the party you lead, or take back an invite.
+- `/rep party transfer <user>` — hand the party you lead over to another member.
+- `/rep party disband` — end the party you lead. Asks first.
+- `/rep party show [name]` — show your party, or another one: its members, their ratings and its score.
+- `/rep party leaderboard` — show the top parties.
+
+## How parties work
+
+A party has a name, a leader and up to 8 members. A player is in one party at most.
+
+**Score.** A party's score is its members' ratings added up, worked out whenever it is shown. Someone
+nobody has rated yet adds nothing, even though `/rep check` shows the 200 everybody starts with.
+Otherwise a party would score by filling up with fresh accounts. As on the player leaderboard, a rating
+of exactly 200 counts as not rated. Parties without a single rated member aren't on the leaderboard,
+and when two are level, the older one goes first.
+
+**Invites.** Only the invited player can answer one, with its buttons or with `/rep party join`, for 24
+hours. Both keep working after a restart. So that nobody is pestered:
+
+- A party has one open invite per player at a time, and a player gets 10 invites a day at most, from
+  everybody together.
+- A leader has to wait 15 minutes before inviting the same player again. If the player declined, both the
+  leader and the party have to wait until that invite would have run out.
+- Players who blocked each other with `/player block` can't invite one another, and an invite only pings
+  players who allow mentions in `/player settings`.
+
+**Leaving.** When the leader leaves, whoever has been in the party longest leads it. When the last member
+leaves, the party is gone. The same goes for players who delete their Ballsdex data.
+
+**Names** are 2 to 32 characters long: letters and numbers of any language, spaces, and `' - ! ? &`. Two
+parties can't have the same name, whatever the capitals. Staff can rename or delete a party under
+**Parties** in the admin panel.
+
 ## Installation
 
 Add this to your instance's `config/extra.toml`:
 
 ```toml
 [[ballsdex.packages]]
-location = "git+https://github.com/OLi51/ballsdex-rep.git@v1.0.2"
+location = "git+https://github.com/OLi51/ballsdex-rep.git@v1.1.0"
 path = "rep"
 enabled = true
 ```
 
 Then `docker compose build` and run migrations as usual (they run automatically on `docker compose up`).
 
+### Upgrading to 1.1
+
+Change the tag to `v1.1.0`, then build and start as above. The migration only adds the tables for parties.
+Reputation, settings and the commands you had stay as they are.
+
 ## Configuration
 
 Nothing is required to start. Optionally, set a Discord webhook URL under **Rep settings** in the admin
-panel to log every reputation change (who changed whose score, and by how much).
+panel to log every reputation change (who changed whose score, and by how much), and every party
+that players found or end with a command.
 
 Reputation is stored in a proper `Reputation` table, viewable and editable from the admin panel.
+
+## Tests
+
+`python -m unittest tests.test_names` in this folder checks the rules for names, and needs nothing installed.
 
 ## License
 

@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
+from django.db.models.functions import Cast, NullIf
 from django.utils import timezone
 
 from bd_models.models import Player
@@ -54,18 +55,18 @@ class RepSettings(models.Model):
 class PartyQuerySet(models.QuerySet["Party"]):
     def scored(self):
         """
-        Add each party's `size`, and its `score`: what its members' ratings have above the starting
-        score, added up, or None if none of them is above it. Counting whole ratings would give a
-        party the starting score for every member who was rated even once, so filling up with spare
-        accounts would beat being liked. A rating below the start adds nothing, and takes nothing.
+        Add each party's `size`, and its `score`: how far its members' ratings are from the starting
+        score, added up, or None if none of them has been rated. Counting whole ratings would give a
+        party the starting score for every member who was rated even once. A rating below the start
+        takes away: `/rep remove` pays whoever uses it, so if it cost the party nothing, members
+        could take from each other for free points.
         """
-        # Filtered rather than cut off at 0: the lowest rating there can be, minus the starting
-        # score, no longer fits the column's 32 bits.
-        above = models.Sum(
-            models.F("members__player__reputation__score") - STARTING_SCORE,
-            filter=models.Q(members__player__reputation__score__gt=STARTING_SCORE),
-        )
-        return self.annotate(size=models.Count("members"), score=above)
+        rating = "members__player__reputation__score"
+        # Widened first: the lowest rating there can be, minus the starting score, no longer fits the
+        # column's 32 bits. A row that is at the starting score counts as unrated, as it does for the
+        # player leaderboard.
+        moved = Cast(NullIf(rating, models.Value(STARTING_SCORE)), models.BigIntegerField()) - STARTING_SCORE
+        return self.annotate(size=models.Count("members"), score=models.Sum(moved))
 
 
 class Party(models.Model):

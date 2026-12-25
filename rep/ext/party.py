@@ -307,8 +307,8 @@ class PartyCommands:
             rating = member.rating
             if rating is None or rating == STARTING_SCORE:
                 rating = "not rated yet"
-            elif rating > STARTING_SCORE:
-                rating = f"{rating} (+{rating - STARTING_SCORE})"  # what it adds to the party's score
+            else:
+                rating = f"{rating} ({rating - STARTING_SCORE:+})"  # what it does to the party's score
             crown = "" if lines else "\N{CROWN} "
             lines.append(f"{crown}<@{member.discord_id}> — {rating}")
         if not party or not lines:

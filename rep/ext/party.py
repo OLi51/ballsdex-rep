@@ -304,9 +304,13 @@ class PartyCommands:
 
         lines = []
         async for member in members:
-            rated = member.rating is not None and member.rating != STARTING_SCORE
+            rating = member.rating
+            if rating is None or rating == STARTING_SCORE:
+                rating = "not rated yet"
+            elif rating > STARTING_SCORE:
+                rating = f"{rating} (+{rating - STARTING_SCORE})"  # what it adds to the party's score
             crown = "" if lines else "\N{CROWN} "
-            lines.append(f"{crown}<@{member.discord_id}> — {member.rating if rated else 'not rated yet'}")
+            lines.append(f"{crown}<@{member.discord_id}> — {rating}")
         if not party or not lines:
             await interaction.response.send_message(missing, ephemeral=True)
             return

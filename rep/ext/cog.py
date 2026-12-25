@@ -12,7 +12,7 @@ from django.db.models import F
 from ballsdex.core.utils.checks import app_check, is_staff
 from bd_models.models import Player as PlayerModel
 
-from ..models import STARTING_SCORE, RepSettings
+from ..models import STARTING_SCORE, Party, RepSettings
 from ..models import Reputation as ReputationModel
 from .party import PartyCommands
 
@@ -102,6 +102,26 @@ class Reputation(PartyCommands, commands.GroupCog, group_name="rep"):
         rep, _ = await ReputationModel.objects.aget_or_create(player=player)
         return rep
 
+    async def _refused(self, interaction: discord.Interaction, target: discord.Member) -> bool:
+        """
+        Whether this player may not rate the target, having told them so.
+
+        Members of one party can't rate each other: `/rep add` pays both sides, so they could raise
+        their party's score between them for as long as they liked.
+        """
+        if target == interaction.user or target.bot:
+            why = "You can't do that."
+        elif (
+            await Party.objects.filter(members__player__discord_id=interaction.user.id)
+            .filter(members__player__discord_id=target.id)
+            .aexists()
+        ):
+            why = "You can't do that: you two are in the same party."
+        else:
+            return False
+        await interaction.response.send_message(why, ephemeral=True)
+        return True
+
     async def _log(self, content: str | None = None, embed: discord.Embed | None = None):
         """
         Log to the webhook, if one is set. Call it after replying: the score has already moved, so
@@ -186,8 +206,7 @@ class Reputation(PartyCommands, commands.GroupCog, group_name="rep"):
         target: str
             Who to do it to?
         """
-        if target == interaction.user or target.bot:
-            await interaction.response.send_message("You can't do that.", ephemeral=True)
+        if await self._refused(interaction, target):
             return
 
         rep = await self._get_rep(target.id)
@@ -229,8 +248,7 @@ class Reputation(PartyCommands, commands.GroupCog, group_name="rep"):
         target: str
             Who to do it to?
         """
-        if target == interaction.user or target.bot:
-            await interaction.response.send_message("You can't do that.", ephemeral=True)
+        if await self._refused(interaction, target):
             return
 
         rep = await self._get_rep(target.id)

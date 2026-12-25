@@ -34,11 +34,14 @@ A party has a name, a leader and up to 8 members. A player is in one party at mo
 
 **Score.** A party's score is how far its members' ratings are from the 200 everybody starts with, added
 up. Someone rated 260 adds 60, someone at 150 takes 50 away, and someone nobody has rated yet changes
-nothing, like someone at exactly 200. So a party gets nothing for just having members, and members who
-use `/rep remove` on each other cost it more than they earn. A score can go below 0. `/rep party show` has
-what each member adds or takes away behind their rating. The score is worked out whenever it is shown.
-Parties without a single rated member aren't on the leaderboard, and when two are level, the older one
-goes first.
+nothing, like someone at exactly 200. So a party gets nothing for just having members, and its score can
+go below 0. `/rep party show` has what each member adds or takes away behind their rating. The score is
+worked out whenever it is shown. Parties without a single rated member aren't on the leaderboard, and
+when two are level, the older one goes first.
+
+**Rating each other.** Members of the same party can't use `/rep add` or `/rep remove` on each other.
+`/rep add` raises both players, so a party could otherwise push up its own score. Ratings from before
+someone joined still count.
 
 **Invites.** Only the invited player can answer one, with its buttons or with `/rep party join`, for 24
 hours. Both keep working after a restart. So that nobody is pestered:

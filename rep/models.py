@@ -58,8 +58,8 @@ class PartyQuerySet(models.QuerySet["Party"]):
         Add each party's `size`, and its `score`: how far its members' ratings are from the starting
         score, added up, or None if none of them has been rated. Counting whole ratings would give a
         party the starting score for every member who was rated even once. A rating below the start
-        takes away: `/rep remove` pays whoever uses it, so if it cost the party nothing, members
-        could take from each other for free points.
+        takes away: `/rep remove` pays whoever uses it, so ignoring what it took would make points
+        out of nothing.
         """
         rating = "members__player__reputation__score"
         # Widened first: the lowest rating there can be, minus the starting score, no longer fits the
